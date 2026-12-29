@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocklit Import Guide — CSV, OFX, QIF, MT940, YNAB and MoneyMoney</title>
+<meta name="description" content="How to bring transactions into Pocklit: bank statements as CSV, OFX, QIF or MT940, a whole YNAB budget, or straight from MoneyMoney.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header><strong><img class="brand" src="icon.png" alt="" width="28" height="28">Pocklit</strong><nav><a href="index.html">Home</a> · <a href="guide.html">Guide</a> · <a href="importieren.html">Deutsch</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></nav></header>
+
+<h1>Importing into Pocklit</h1>
+<p class="tagline">Bank statements, a whole YNAB budget, or transactions sent from MoneyMoney: what each import reads and what it asks you.</p>
+
+<h2>Before you import</h2>
+<p>Bank statements are imported on the Mac, into one account at a time. Open the account on the Accounts screen and click <strong>Import</strong> in its toolbar, or choose File → Import Transactions (⌘I). The import window walks through five stages: <strong>Select File</strong>, <strong>Settings</strong>, <strong>Preview Import</strong>, <strong>Duplicates</strong> and <strong>Complete</strong>. The first stage also lets you pick the account the transactions go into.</p>
+<p>Nothing is saved until you click <strong>Import</strong> in the preview. The Duplicates stage only appears when the preview found possible duplicates; without any, Import saves straight from the preview.</p>
+
+<h2>CSV</h2>
+<p>Pocklit reads CSV files in one fixed layout, the common German online-banking export. The Settings stage says so: there are no saved settings yet, so the default European format is used.</p>
+<table>
+<thead><tr><th>Column</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Date as <code>dd.MM.yyyy</code> (24.10.2026)</td></tr>
+<tr><td>2</td><td>Amount with a decimal comma; outflows negative (<code>-23,47</code>). A thousands dot (<code>1.250,00</code>) and a € sign are accepted.</td></tr>
+<tr><td>3</td><td>Payee (required)</td></tr>
+<tr><td>4</td><td>Description (optional)</td></tr>
+</tbody>
+</table>
+<p>Columns are separated by semicolons (<code>;</code>), the first line is a header and is skipped, and the file is UTF-8. Rows with an amount of zero are left out; a row without a payee is listed as an error. Other layouts cannot be configured yet: if your bank's file is different, re-order its columns in a spreadsheet and save it again as semicolon-separated CSV.</p>
+<figure><img loading="lazy" src="img/mac/en/import-preview.png" alt="The Import Transactions window at Preview Import: eight parsed rows, each with a suggested category, and no duplicates" width="1440" height="984"><figcaption>The preview: every row parsed, a suggested category for each, and the counts at the top.</figcaption></figure>
+
+<h2>OFX</h2>
+<p>OFX files carry the bank's own id for every transaction, so Pocklit recognizes a transaction it already has exactly, even when you import overlapping statements. The payee comes from the transaction's name (or its memo when there is no name) and the memo becomes the description.</p>
+<p>OFX also carries the statement's closing balance. When the import goes straight through and your account ends up with a different balance, the Complete stage says <strong>Your bank shows a different balance</strong> and offers <strong>Create adjustment</strong> or <strong>Reconcile Account</strong>, which opens reconciliation with the bank's balance already filled in.</p>
+
+<h2>QIF</h2>
+<p>QIF files start each account section with a type line such as <code>!Type:Bank</code>, <code>!Type:CCard</code> or <code>!Type:Cash</code>. For every record Pocklit takes the date (<code>D</code>), the amount (<code>T</code> or <code>U</code>) and the payee (<code>P</code>). Memo, check number, cleared flag, category and split lines are not imported.</p>
+
+<h2>MT940</h2>
+<p>MT940 is the SWIFT statement format many German banks offer for download. Each <code>:61:</code> line becomes a transaction (date, amount, debit or credit); its <code>:86:</code> details become the description, and the payee comes from the name fields <code>?32</code>/<code>?33</code>, or from the start of the description when those are empty. Entries marked as expected (not yet booked) are skipped.</p>
+
+<h2>Duplicates, categories and transfers</h2>
+<p>CSV, QIF and MT940 files have no bank ids, so Pocklit suggests duplicates instead of deciding: a row is flagged when an existing transaction has the same date and the same payee, or the same date, amount and a similar payee. The Duplicates stage lists them; choose <strong>Skip (Duplicate)</strong>, <strong>Import Anyway</strong> or <strong>Merge with Existing</strong> for each, or <strong>Skip All</strong> / <strong>Import All Anyway</strong> to finish at once.</p>
+<p>The preview suggests a category for each row from your own rules and history. Confident suggestions are already accepted; <strong>Accept All</strong> and <strong>Dismiss All</strong> settle the rest. After the import, the Complete stage lists <strong>Detected Transfers</strong> between your own accounts; confirming them links both sides so they do not count as spending.</p>
+
+<h2>Importing a YNAB budget</h2>
+<p>In YNAB, open your budget, click its name at the top and choose <strong>Export Budget</strong>; keep the ZIP file it saves. In Pocklit, open Settings → Data → <strong>Import from YNAB</strong> and choose that ZIP. The import runs in four steps shown at the top of the sheet: <strong>Select</strong>, <strong>Preview</strong>, <strong>Map</strong> and <strong>Import</strong>.</p>
+<p>The preview lists the budget's accounts and category groups, each of which you can leave out. Mapping lets you pick categories one by one and choose what to bring over: accounts, categories, transactions, budget allocations, and the categorization patterns Pocklit learns from your history; auto-entered scheduled transactions are skipped by default. Goals are not imported. An account whose name already exists in Pocklit is reused rather than duplicated, so a new, empty budget is the cleanest target; the options to replace existing accounts or categories make a safety backup first.</p>
+<figure><img loading="lazy" src="img/mac/en/ynab-import.png" alt="The Import from YNAB sheet at its first step, asking for the YNAB export ZIP and explaining how to export it" width="1400" height="936"><figcaption>Import from YNAB: choose the export ZIP; the sheet explains how to get it.</figcaption></figure>
+
+<h2>MoneyMoney</h2>
+<p>If you use MoneyMoney on the Mac, choose File → <strong>Install MoneyMoney Extension…</strong> once. Then, in MoneyMoney, turn off “Verify digital signatures of extensions” under Settings › Extensions (the Pocklit extension is unsigned), select transactions and choose Account › <strong>Send Transactions to Pocklit…</strong>. Pocklit opens the import window with those transactions as an OFX file, so they get exact duplicate detection and the balance check above. Pocklit remembers which Pocklit account each MoneyMoney account goes into.</p>
+
+<footer><a href="index.html">Home</a> · <a href="guide.html">Guide</a> · <a href="privacy.html">Privacy Policy</a> · <a href="support.html">Support</a></footer>
+</main>
+</body>
+</html>

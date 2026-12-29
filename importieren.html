@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocklit Import-Anleitung — CSV, OFX, QIF, MT940, YNAB und MoneyMoney</title>
+<meta name="description" content="So kommen Buchungen in Pocklit: Kontoauszüge als CSV, OFX, QIF oder MT940, ein ganzes YNAB-Budget oder direkt aus MoneyMoney.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header><strong><img class="brand" src="icon.png" alt="" width="28" height="28">Pocklit</strong><nav><a href="de.html">Start</a> · <a href="anleitung.html">Anleitung</a> · <a href="import.html">English</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="support.html">Support</a></nav></header>
+
+<h1>Importieren in Pocklit</h1>
+<p class="tagline">Kontoauszüge, ein ganzes YNAB-Budget oder Umsätze aus MoneyMoney: was jeder Import liest und was er dich fragt.</p>
+
+<h2>Bevor du importierst</h2>
+<p>Kontoauszüge importierst du auf dem Mac, jeweils in ein Konto. Öffne das Konto in der Konten-Ansicht und klicke in seiner Werkzeugleiste auf <strong>Importieren</strong>, oder wähle Ablage → Transaktionen importieren (⌘I). Das Importfenster führt durch fünf Stationen: <strong>Datei auswählen</strong>, <strong>Einstellungen</strong>, <strong>Import-Vorschau</strong>, <strong>Duplikate</strong> und <strong>Abschließen</strong>. In der ersten Station kannst du auch das Konto wählen, in das die Buchungen gehen.</p>
+<p>Gespeichert wird erst, wenn du in der Vorschau auf <strong>Importieren</strong> klickst. Die Station „Duplikate“ erscheint nur, wenn die Vorschau mögliche Duplikate gefunden hat; ohne Duplikate speichert „Importieren“ direkt aus der Vorschau.</p>
+
+<h2>CSV</h2>
+<p>Pocklit liest CSV-Dateien in einem festen Aufbau, dem üblichen Export deutscher Online-Banking-Seiten. Die Station „Einstellungen“ sagt das auch: Es gibt noch keine gespeicherten Einstellungen, daher gilt das europäische Standardformat.</p>
+<table>
+<thead><tr><th>Spalte</th><th>Inhalt</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Datum als <code>TT.MM.JJJJ</code> (24.10.2026)</td></tr>
+<tr><td>2</td><td>Betrag mit Dezimalkomma; Ausgaben negativ (<code>-23,47</code>). Tausenderpunkt (<code>1.250,00</code>) und €-Zeichen sind erlaubt.</td></tr>
+<tr><td>3</td><td>Empfänger (Pflicht)</td></tr>
+<tr><td>4</td><td>Beschreibung (optional)</td></tr>
+</tbody>
+</table>
+<p>Die Spalten sind durch Semikolons (<code>;</code>) getrennt, die erste Zeile ist eine Kopfzeile und wird übersprungen, die Datei ist UTF-8-kodiert. Zeilen mit dem Betrag null fallen weg; eine Zeile ohne Empfänger erscheint als Fehler. Andere Aufbauten lassen sich noch nicht einstellen: Sieht die Datei deiner Bank anders aus, sortiere die Spalten in einer Tabellenkalkulation um und speichere sie wieder als CSV mit Semikolon.</p>
+<figure><img loading="lazy" src="img/mac/de/import-preview.png" alt="Das Fenster „Transaktionen importieren“ in der Import-Vorschau: acht gelesene Zeilen, jede mit einem Kategorievorschlag, keine Duplikate" width="1440" height="984"><figcaption>Die Vorschau: jede Zeile gelesen, für jede ein Kategorievorschlag, oben die Zählung.</figcaption></figure>
+
+<h2>OFX</h2>
+<p>OFX-Dateien tragen für jede Buchung die Kennung der Bank. Pocklit erkennt eine Buchung, die es schon hat, daher genau, auch wenn sich Auszüge überschneiden. Der Empfänger kommt aus dem Namen der Buchung (oder aus dem Memo, wenn kein Name da ist); das Memo wird zur Beschreibung.</p>
+<p>OFX enthält außerdem den Schlusssaldo des Auszugs. Läuft der Import direkt durch und hat dein Konto danach einen anderen Saldo, meldet die Station „Abschließen“ <strong>Ihre Bank zeigt einen anderen Saldo</strong> und bietet <strong>Anpassung erstellen</strong> oder <strong>Konto abgleichen</strong> an; Letzteres öffnet den Abgleich mit dem Saldo der Bank bereits eingetragen.</p>
+
+<h2>QIF</h2>
+<p>QIF-Dateien beginnen jeden Kontoabschnitt mit einer Typzeile wie <code>!Type:Bank</code>, <code>!Type:CCard</code> oder <code>!Type:Cash</code>. Aus jedem Eintrag übernimmt Pocklit Datum (<code>D</code>), Betrag (<code>T</code> oder <code>U</code>) und Empfänger (<code>P</code>). Memo, Schecknummer, Abgleich-Markierung, Kategorie und Aufteilungszeilen werden nicht importiert.</p>
+
+<h2>MT940</h2>
+<p>MT940 ist das SWIFT-Auszugsformat, das viele deutsche Banken zum Download anbieten. Jede <code>:61:</code>-Zeile wird zu einer Buchung (Datum, Betrag, Soll oder Haben); ihre <code>:86:</code>-Angaben werden zur Beschreibung, und der Empfänger kommt aus den Namensfeldern <code>?32</code>/<code>?33</code> oder, wenn diese leer sind, aus dem Anfang der Beschreibung. Als vorgemerkt gekennzeichnete (noch nicht gebuchte) Einträge werden übersprungen.</p>
+
+<h2>Duplikate, Kategorien und Umbuchungen</h2>
+<p>CSV-, QIF- und MT940-Dateien haben keine Bank-Kennungen, deshalb schlägt Pocklit Duplikate vor, statt zu entscheiden: Eine Zeile wird markiert, wenn eine vorhandene Buchung dasselbe Datum und denselben Empfänger hat, oder dasselbe Datum, denselben Betrag und einen ähnlichen Empfänger. Die Station „Duplikate“ listet sie auf; wähle für jede <strong>Überspringen (Duplikat)</strong>, <strong>Trotzdem importieren</strong> oder <strong>Mit vorhandener zusammenführen</strong>, oder schließe mit <strong>Alle überspringen</strong> / <strong>Trotzdem alle importieren</strong> sofort ab.</p>
+<p>Die Vorschau schlägt für jede Zeile eine Kategorie aus deinen eigenen Regeln und deinem Verlauf vor. Sichere Vorschläge sind bereits übernommen; <strong>Alle übernehmen</strong> und <strong>Alle ablehnen</strong> erledigen den Rest. Nach dem Import listet die Station „Abschließen“ <strong>Erkannte Umbuchungen</strong> zwischen deinen eigenen Konten; bestätigst du sie, werden beide Seiten verknüpft und zählen nicht als Ausgabe.</p>
+
+<h2>Ein YNAB-Budget importieren</h2>
+<p>Öffne in YNAB dein Budget, klicke oben auf seinen Namen und wähle <strong>Export Budget</strong>; behalte die ZIP-Datei, die dabei gespeichert wird. Öffne in Pocklit Einstellungen → Daten → <strong>Aus YNAB importieren</strong> und wähle diese ZIP-Datei. Der Import läuft in vier Schritten, die oben im Fenster stehen: <strong>Auswählen</strong>, <strong>Vorschau</strong>, <strong>Zuordnen</strong> und <strong>Importieren</strong>.</p>
+<p>Die Vorschau zeigt die Konten und Kategoriegruppen des Budgets; jede davon kannst du weglassen. Beim Zuordnen wählst du Kategorien einzeln und legst fest, was übernommen wird: Konten, Kategorien, Transaktionen, Budgetzuweisungen und die Kategorisierungsmuster, die Pocklit aus deinem Verlauf lernt; automatisch erfasste geplante Transaktionen werden standardmäßig übersprungen. Ziele werden nicht importiert. Ein Konto, dessen Name es in Pocklit schon gibt, wird weiterverwendet statt verdoppelt; ein neues, leeres Budget ist daher das sauberste Ziel. Die Optionen, vorhandene Konten oder Kategorien zu ersetzen, legen vorher eine Sicherung an.</p>
+<figure><img loading="lazy" src="img/mac/de/ynab-import.png" alt="Das Fenster „Aus YNAB importieren“ im ersten Schritt: Es fragt nach der YNAB-Export-ZIP-Datei und erklärt, wie man sie exportiert" width="1400" height="950"><figcaption>Aus YNAB importieren: die Export-ZIP-Datei wählen; das Fenster erklärt, woher sie kommt.</figcaption></figure>
+
+<h2>MoneyMoney</h2>
+<p>Nutzt du MoneyMoney auf dem Mac, wähle einmal Ablage → <strong>MoneyMoney-Erweiterung installieren …</strong>. Schalte dann in MoneyMoney unter Einstellungen › Erweiterungen „Digitale Signatur von Extensions überprüfen“ aus (die Pocklit-Erweiterung ist unsigniert), wähle Umsätze aus und dann Konto › <strong>Umsätze an Pocklit senden …</strong>. Pocklit öffnet das Importfenster mit diesen Umsätzen als OFX-Datei; sie bekommen also die genaue Duplikaterkennung und die Saldoprüfung von oben. Pocklit merkt sich, in welches Pocklit-Konto jedes MoneyMoney-Konto gehört.</p>
+
+<footer><a href="de.html">Start</a> · <a href="anleitung.html">Anleitung</a> · <a href="datenschutz.html">Datenschutzerklärung</a> · <a href="support.html">Support</a></footer>
+</main>
+</body>
+</html>
